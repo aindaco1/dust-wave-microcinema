@@ -54,6 +54,20 @@ test("Worker, D1 and R2: login, events, privacy, concurrent editing, proposals a
   csrf = (await exchange.json()).csrf;
   assert.match(exchange.headers.get("Set-Cookie"), /HttpOnly; SameSite=Strict/);
   assert(!exchange.headers.get("Set-Cookie").includes("Domain="));
+  for (const Cookie of [`${cookie}; ${cookie}`, "dw_microcinema=%zz"]) {
+    assert.equal(
+      (await req("/api/admin/events", { headers: { Cookie } })).status,
+      401,
+    );
+  }
+  assert.equal(
+    (
+      await req("/api/admin/events", {
+        headers: { Cookie: `theme=dark; ${cookie}` },
+      })
+    ).status,
+    200,
+  );
   assert.equal((await req("/api/session", { data: { token } })).status, 401);
   assert.equal(
     (

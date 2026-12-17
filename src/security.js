@@ -2,10 +2,10 @@ import {
   randomToken,
   sha256Hex,
   timingSafeEqual,
-  getCookie,
 } from "@dustwave/worker-core/crypto";
 import {
   createSessionCookie,
+  readSessionCookie,
   isTrustedSameOriginRequest,
 } from "@dustwave/worker-core/session-security";
 import { SECURITY_HEADERS } from "@dustwave/worker-core/http";
@@ -82,12 +82,7 @@ function cookie(value, env, age = 43200) {
   });
 }
 export async function admin(req, env) {
-  let token;
-  try {
-    token = getCookie(req, "dw_microcinema");
-  } catch {
-    fail("unauthorized", 401);
-  }
+  const token = readSessionCookie(req.headers.get("cookie"), "dw_microcinema");
   if (!token || token.length > 256) fail("unauthorized", 401);
   const row = await env.DB.prepare(
     "SELECT * FROM sessions WHERE hash=? AND expires_at>?",

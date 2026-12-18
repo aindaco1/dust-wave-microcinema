@@ -9,6 +9,12 @@ await cp("public", "dist/public", {
   filter: (source) => !basename(source).startsWith("."),
 });
 await Promise.all([
+  ...["share-icons.svg", "share-bar.css"].map((file) =>
+    cp(
+      "shared/dust-wave-platform/packages/site-shell/src/" + file,
+      "dist/public/assets/" + file,
+    ),
+  ),
   sharp("public/assets/room.jpg")
     .resize({ width: 1400, withoutEnlargement: true })
     .webp({ quality: 82 })
@@ -23,7 +29,7 @@ await Promise.all([
   rm("dist/public/assets/parking.png"),
 ]);
 await build({
-  entryPoints: ["src/admin.js", "src/public.js"],
+  entryPoints: ["src/admin.js", "src/public.js", "src/share.js"],
   bundle: true,
   outdir: "dist/public/assets",
   format: "esm",

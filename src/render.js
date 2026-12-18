@@ -1,3 +1,5 @@
+import { socialPreview } from "@dustwave/site-shell/social-preview";
+import "@dustwave/site-shell/share-links-browser";
 import { copy } from "./copy.js";
 import {
   escape as x,
@@ -69,13 +71,14 @@ export function shell({
   env,
   script = "",
   image = "",
+  sharing = false,
   privatePage = false,
 }) {
   const t = copy[lang],
     p = pathFor.bind(null, lang),
     canonical = origin(env) + p(path);
   const other = lang === "en" ? "es" : "en";
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${x(title ? title + " · Dust Wave Microcinema" : "Dust Wave Microcinema · Albuquerque")}</title><meta name="description" content="${x(description || t.siteDescription)}"><meta name="theme-color" content="#fbfbf8"><link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><link rel="preload" href="/assets/departure-mono.woff2" as="font" type="font/woff2" crossorigin><link rel="canonical" href="${x(canonical)}"><link rel="alternate" hreflang="en" href="${x(origin(env) + pathFor("en", path))}"><link rel="alternate" hreflang="es" href="${x(origin(env) + pathFor("es", path))}"><meta property="og:title" content="${x(title || "Dust Wave Microcinema")}"><meta property="og:description" content="${x((description || t.siteDescription).slice(0, 300))}"><meta property="og:url" content="${x(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="${x(origin(env) + (image || "/assets/room.webp"))}">${privatePage || local(env) ? '<meta name="robots" content="noindex,nofollow">' : ""}</head><body class="${path.startsWith("/admin") ? "admin-page" : ""}"><a class="skip" href="#main">${t.skip}</a>
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${x(title ? title + " · Dust Wave Microcinema" : "Dust Wave Microcinema · Albuquerque")}</title><meta name="description" content="${x(description || t.siteDescription)}"><meta name="theme-color" content="#fbfbf8"><link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">${sharing ? '<link rel="stylesheet" href="/assets/share-bar.css"><script type="module" src="/assets/share.js"></script>' : ""}<link rel="stylesheet" href="/assets/site.css"><link rel="preload" href="/assets/departure-mono.woff2" as="font" type="font/woff2" crossorigin><link rel="canonical" href="${x(canonical)}"><link rel="alternate" hreflang="en" href="${x(origin(env) + pathFor("en", path))}"><link rel="alternate" hreflang="es" href="${x(origin(env) + pathFor("es", path))}">${privatePage ? "" : socialPreview({ url: canonical, title: title || "Dust Wave Microcinema", description: (description || t.siteDescription).slice(0, 300), image: origin(env) + (image || "/assets/room.webp") })}${privatePage || local(env) ? '<meta name="robots" content="noindex,nofollow">' : ""}</head><body class="${path.startsWith("/admin") ? "admin-page" : ""}"><a class="skip" href="#main">${t.skip}</a>
  ${local(env) ? `<div class="preview-banner">${t.localNote}</div>` : ""}
  <div class="page"><header class="site-header"><div class="topline"><a href="https://dustwave.xyz" class="parent-brand">DUST WAVE ↗</a><a href="${pathFor(other, path)}" lang="${other}" aria-label="${other === "es" ? "Ver en español" : "View in English"}">${other === "es" ? "ESPAÑOL" : "ENGLISH"}</a></div>
  <div class="masthead"><a href="${p("/")}" class="wordmark" aria-label="Dust Wave Microcinema">DUST WAVE<br>MICROCINEMA${brandMark("brand-symbol")}</a></div>
@@ -137,6 +140,14 @@ export function programme(events, lang, env, archive = false) {
     env,
   });
 }
+function eventShare(e, lang, env) {
+  const labels = copy[lang].sharing;
+  const url = origin(env) + pathFor(lang, `/events/${e.slug}`);
+  const title = `${e.title} · ${dateLabel(e.startsAt, lang, { year: "numeric" })} · Dust Wave Microcinema`;
+  const links = globalThis.DustWaveShareLinks.createShareLinks({ title, url });
+  return `<div class="event-share" role="group" aria-label="${labels.share}" data-labels="${x(JSON.stringify(labels))}" data-title="${x(title)}">
+  <noscript><a href="${x(links.bluesky)}">Bluesky</a> · <a href="${x(links.facebook)}">Facebook</a> · <a href="${x(links.email)}">${labels.shareByEmail}</a></noscript></div>`;
+}
 export function eventPage(event, lang, env) {
   const e = localized(event, lang),
     t = copy[lang];
@@ -146,8 +157,9 @@ export function eventPage(event, lang, env) {
     title: e.title,
     description: e.description.slice(0, 250),
     image: e.image,
+    sharing: e.status === "published",
     env,
-    body: `<a class="back-link mono" href="${pathFor(lang, e.endsAt < new Date().toISOString() ? "/archive" : "/")}">← ${t.back}</a><article class="event-detail"><header><p class="eyebrow">${dateLabel(e.startsAt, lang, { weekday: "long", year: "numeric" })}</p><h1>${x(e.title)}</h1><p class="film-details">${x(e.details)}</p></header><div class="detail-grid">${artwork(e, lang)}<aside class="event-facts"><dl><dt>${t.when}</dt><dd>${dateLabel(e.startsAt, lang)}<br>${timeLabel(e.startsAt, lang)}–${timeLabel(e.endsAt, lang)}${e.date !== e.endDate ? `<br>${dateLabel(e.endsAt, lang)}` : ""}</dd><dt>${t.where}</dt><dd>Dust Wave Microcinema<br>${ADDRESS}</dd><dt>${t.admission}</dt><dd>${x(e.price || (e.mode === "tickets" ? t.tickets : e.mode === "rsvp" ? t.rsvp : t.walkin))}</dd></dl><div class="actions">${cta(e, lang)}</div><p class="small-note">${t.timezone}</p></aside></div><div class="prose event-prose">${paragraphs(e.description)}${e.infoUrl ? `<p><a class="text-link" href="${x(e.infoUrl)}" rel="noopener">${x(e.infoLabel || t.moreInfo)} ↗</a></p>` : ""}</div></article>`,
+    body: `<a class="back-link mono" href="${pathFor(lang, e.endsAt < new Date().toISOString() ? "/archive" : "/")}">← ${t.back}</a><article class="event-detail"><header><p class="eyebrow">${dateLabel(e.startsAt, lang, { weekday: "long", year: "numeric" })}</p><h1>${x(e.title)}</h1><p class="film-details">${x(e.details)}</p></header><div class="detail-grid">${artwork(e, lang)}<aside class="event-facts"><dl><dt>${t.when}</dt><dd>${dateLabel(e.startsAt, lang)}<br>${timeLabel(e.startsAt, lang)}–${timeLabel(e.endsAt, lang)}${e.date !== e.endDate ? `<br>${dateLabel(e.endsAt, lang)}` : ""}</dd><dt>${t.where}</dt><dd>Dust Wave Microcinema<br>${ADDRESS}</dd><dt>${t.admission}</dt><dd>${x(e.price || (e.mode === "tickets" ? t.tickets : e.mode === "rsvp" ? t.rsvp : t.walkin))}</dd></dl><div class="actions">${cta(e, lang)}</div><p class="small-note">${t.timezone}</p>${e.status === "published" ? eventShare(e, lang, env) : ""}</aside></div><div class="prose event-prose">${paragraphs(e.description)}${e.infoUrl ? `<p><a class="text-link" href="${x(e.infoUrl)}" rel="noopener">${x(e.infoLabel || t.moreInfo)} ↗</a></p>` : ""}</div></article>`,
   });
 }
 export function visitPage(lang, env) {

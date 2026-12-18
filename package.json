@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@dustwave/admin-shell": "file:shared/dust-wave-platform/packages/admin-shell",
+    "@dustwave/site-shell": "file:shared/dust-wave-platform/packages/site-shell",
     "@dustwave/worker-core": "file:shared/dust-wave-platform/packages/worker-core"
   },
   "devDependencies": {

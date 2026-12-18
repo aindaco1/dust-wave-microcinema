@@ -30,8 +30,9 @@ npm run deploy:check   # bundle for Cloudflare without deploying
 
 One Cloudflare Worker renders HTML and serves the small API. D1 stores events, private proposals, hashed login tokens, sessions, and rate limits. A separate private R2 bucket stores uploaded WebP artwork. JavaScript is used for the admin and proposal forms; the program, navigation, event pages, archive, and calendar links work without it.
 
-Shared code is pinned at `shared/dust-wave-platform` commit `0f84a675deb9577648b35ae0fd0ebed5e9abcb60`:
+Shared code is pinned at `shared/dust-wave-platform` commit `9896d00f06027e77a16f2a703115f39eef1c8916`:
 
+- `@dustwave/site-shell` **0.9.0** provides social preview metadata and localized sharing on published event pages. Each occurrence shares its own public date URL. Calendar links and fallback sharing work without scripts.
 - `@dustwave/worker-core` **0.15.0**: request bounds, security headers, cookies, origin checks, crypto, time-zone conversion, and Turnstile verification.
 - `@dustwave/admin-shell` **0.12.0**: API client, unsaved-change lifecycle, and accessible confirmation dialog.
 - `@dustwave/test-core` **0.3.1**: immutable dependency verification in tests.

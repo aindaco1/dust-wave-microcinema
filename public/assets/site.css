@@ -1223,3 +1223,25 @@ legend {
   object-fit: cover;
   margin: 0 0 20px;
 }
+
+.event-share {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.8rem;
+  font: 0.875rem var(--mono);
+  --share-ink: var(--ink);
+  --share-surface: var(--paper);
+}
+@container (max-width: 330px) {
+  .event-share [data-native] {
+    font-size: 0.75rem;
+    gap: 4px;
+  }
+}
+.event-share .dw-share-bar > :is(button, a):hover {
+  color: var(--blue);
+}
+.event-share .dw-share-picker button[type="submit"] {
+  color: white;
+  background: var(--blue);
+}

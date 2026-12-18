@@ -1,8 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { programme } from "../src/render.js";
+import { adminPage, programme, eventPage } from "../src/render.js";
 
 const env = { SITE_BASE: "https://dustwavemicrocinema.com" };
+test("the private admin page has no sharing controls or preview metadata", () => {
+  const html = adminPage("en", env);
+  assert.doesNotMatch(
+    html,
+    /event-share|share.js|property="og:|name="twitter:/,
+  );
+  assert.match(html, /noindex,nofollow/);
+});
+
 const event = (slug, offset) => ({
   slug,
   title: slug,
@@ -53,5 +62,37 @@ test("the archive retains every past event in reverse chronological order", () =
     );
     assert.deepEqual(titles, [recent.title, older.title]);
     assert(!html.includes('class="featured"'));
+  }
+});
+
+test("the share link belongs to the published occurrence, with a script-free fallback", () => {
+  const screening = event("writers-group/2030-01-07", 3);
+  for (const lang of ["en", "es"]) {
+    const html = eventPage(screening, lang, env);
+    const address =
+      env.SITE_BASE +
+      (lang === "es" ? "/es" : "") +
+      "/events/" +
+      screening.slug;
+    assert.ok(html.includes('property="og:url" content="' + address + '"'));
+    assert.ok(html.includes('name="twitter:image"'));
+    assert.ok(
+      html.includes(
+        'aria-label="' + (lang === "es" ? "Compartir" : "Share") + '"',
+      ),
+    );
+    assert.ok(html.includes(encodeURIComponent(address)));
+    assert.ok(html.includes(screening.slug + ".ics"));
+    assert.ok(html.includes('src="/assets/share.js"'));
+    assert.ok(
+      !programme([screening], lang, env).includes('class="event-share"'),
+    );
+    for (const status of ["cancelled", "draft"]) {
+      assert.ok(
+        !eventPage({ ...screening, status }, lang, env).includes(
+          'class="event-share"',
+        ),
+      );
+    }
   }
 });

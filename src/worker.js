@@ -230,9 +230,21 @@ export default {
         if (!published) await admin(req, env);
         const object = await env.IMAGES.get(key);
         if (!object) fail("not_found", 404);
-        response = new Response(object.body, {
-          headers: headers({ "Content-Type": "image/webp" }),
-        });
+        if (published && url.searchParams.get("card") === "1") {
+          const card = await env.IMAGE_PROCESSOR.input(object.body)
+            .transform({
+              width: 1200,
+              height: 630,
+              fit: "pad",
+              background: "#fbfbf8",
+            })
+            .output({ format: "image/jpeg", quality: 90 });
+          response = card.response();
+        } else {
+          response = new Response(object.body, {
+            headers: headers({ "Content-Type": "image/webp" }),
+          });
+        }
       } else if (path === "/robots.txt")
         response = new Response(
           `User-agent: *\nDisallow: /admin/\nDisallow: /es/admin/\nDisallow: /api/\nSitemap: ${origin(env)}/sitemap.xml\n`,

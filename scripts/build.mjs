@@ -1,6 +1,7 @@
 import { build } from "esbuild";
 import sharp from "sharp";
-import { cp, mkdir, rm } from "node:fs/promises";
+import { createPreview } from "@dustwave/site-shell/preview-assets";
+import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { basename } from "node:path";
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist/public", { recursive: true });
@@ -9,6 +10,9 @@ await cp("public", "dist/public", {
   filter: (source) => !basename(source).startsWith("."),
 });
 await Promise.all([
+  createPreview(sharp, "public/assets/room.jpg", "#fbfbf8").then((bytes) =>
+    writeFile("dist/public/assets/room-card.jpg", bytes),
+  ),
   ...["share-icons.svg", "share-bar.css"].map((file) =>
     cp(
       "shared/dust-wave-platform/packages/site-shell/src/" + file,

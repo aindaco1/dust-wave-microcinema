@@ -7,6 +7,11 @@ globalThis.DustWaveShareBar.mount(
   host,
   { title: host.dataset.title, url },
   {
+    image: {
+      brand: "Dust Wave Microcinema",
+      background: "#fbfbf8",
+      ink: "#161616",
+    },
     icons: "/assets/share-icons.svg",
     labels: JSON.parse(host.dataset.labels),
   },

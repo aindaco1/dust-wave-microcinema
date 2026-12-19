@@ -1225,6 +1225,12 @@ legend {
 }
 
 .event-share {
+  --share-display: Georgia, serif;
+  --share-weight: 400;
+  --share-corner: 0;
+  --share-radius: 0;
+  --share-action: var(--blue);
+  --share-on-action: white;
   margin-top: 1rem;
   border-top: 1px solid var(--line);
   padding-top: 0.8rem;

@@ -10,7 +10,9 @@ globalThis.DustWaveShareBar.mount(
     image: {
       brand: "Dust Wave Microcinema",
       background: "#fbfbf8",
-      ink: "#161616",
+      ink: "#202019",
+      accent: "#273bd9",
+      mark: "/assets/microcinema-mark.svg",
     },
     icons: "/assets/share-icons.svg",
     labels: JSON.parse(host.dataset.labels),

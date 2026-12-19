@@ -3,11 +3,11 @@ import { assertConsumerPin } from "@dustwave/test-core/consumer-pin";
 test("shared code and lockfile retain the reviewed immutable platform pin", () => {
   assertConsumerPin({
     root: process.cwd(),
-    expectedCommit: "abdff82bf5fea872cd8e249a5ca01e8e12b6cc56",
+    expectedCommit: "5009d9deea1d9d3a958d00e6ccbc2786f9fdd2e1",
     packages: {
       "worker-core": "0.23.0",
       "admin-shell": "0.24.0",
-      "site-shell": "0.10.1",
+      "site-shell": "0.11.0",
       "test-core": "0.9.0",
     },
     lockfiles: [
@@ -16,7 +16,7 @@ test("shared code and lockfile retain the reviewed immutable platform pin", () =
         packages: {
           "shared/dust-wave-platform/packages/worker-core": "0.23.0",
           "shared/dust-wave-platform/packages/admin-shell": "0.24.0",
-          "shared/dust-wave-platform/packages/site-shell": "0.10.1",
+          "shared/dust-wave-platform/packages/site-shell": "0.11.0",
           "shared/dust-wave-platform/packages/test-core": "0.9.0",
         },
       },

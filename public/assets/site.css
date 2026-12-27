@@ -669,8 +669,10 @@ small {
   overflow: hidden;
 }
 .cf-turnstile {
+  width: min(100%, 300px);
+  min-width: 0;
+  line-height: 0;
   margin: 16px 0;
-  max-width: 100%;
 }
 .success-message {
   font-size: 28px;

@@ -30,11 +30,11 @@ npm run deploy:check   # bundle for Cloudflare without deploying
 
 One Cloudflare Worker renders HTML and serves the small API. D1 stores events, private proposals, hashed login tokens, sessions, and rate limits. A separate private R2 bucket stores uploaded WebP artwork. JavaScript is used for the admin and proposal forms; the program, navigation, event pages, archive, and calendar links work without it.
 
-Shared code is pinned at `shared/dust-wave-platform` commit `a913553dd0f923fcb3e59f54833b23f4e3976ac1`:
+Shared code is pinned at `shared/dust-wave-platform` commit `d8fdb413a260dc63e1158dffd100caad18ecc63a`:
 
 - `@dustwave/site-shell` **0.11.0** provides social preview metadata and localized sharing on published event pages. Each occurrence shares its own public date URL. Calendar links and fallback sharing work without scripts.
-- `@dustwave/worker-core` **0.27.0** provides branded sign-in emails, request bounds, security headers, cookies, origin checks, crypto, time-zone conversion, and Turnstile verification.
-- `@dustwave/admin-shell` **0.30.0** provides the API client, unsaved-change lifecycle, and accessible confirmation dialog.
+- `@dustwave/worker-core` **0.28.0** provides branded sign-in emails, request bounds, security headers, cookies, origin checks, crypto, time-zone conversion, and Turnstile verification.
+- `@dustwave/admin-shell` **0.34.0** provides the API client, unsaved-change lifecycle, and accessible confirmation dialog.
 - `@dustwave/test-core` **0.9.0** provides immutable dependency verification in tests.
 
 Microcinema owns its model, storage, admin allowlist, sessions, routes, and deployment. It does not read or mutate the existing Dust Wave Community or Writers Group database.

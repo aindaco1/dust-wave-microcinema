@@ -60,7 +60,7 @@ export function field(
 function challenge(env, action) {
   return local(env)
     ? ""
-    : `<div class="cf-turnstile" data-sitekey="${x(env.TURNSTILE_SITE_KEY || "")}" data-action="${action}" data-size="flexible"></div>`;
+    : `<div class="cf-turnstile" data-sitekey="${x(env.TURNSTILE_SITE_KEY || "")}" data-action="${action}"></div>`;
 }
 export function shell({
   lang = "en",
@@ -94,7 +94,7 @@ export function shell({
    )
    .join("")}</nav></header>
  <main id="main">${body}</main><footer><div class="footer-mark">${brandMark("footer-symbol")}</div><p><span class="mono">709 Haines Ave NW<br>Albuquerque, NM 87102</span></p><div><a href="mailto:info@dustwave.xyz">info@dustwave.xyz</a><br><a href="${p("/privacy")}">${t.privacy}</a></div></footer></div>
- ${script ? `<script type="module" src="/assets/${script}.js"></script>` : ""}${script && !local(env) ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ""}</body></html>`;
+ ${script ? `<script type="module" src="/assets/${script}.js"></script>` : ""}${script && !local(env) ? '<script type="module" src="/assets/verification.js"></script>' : ""}</body></html>`;
 }
 export function cta(event, lang, { secondary = true } = {}) {
   const e = localized(event, lang),

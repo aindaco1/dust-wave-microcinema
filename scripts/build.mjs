@@ -33,7 +33,7 @@ await Promise.all([
   rm("dist/public/assets/parking.png"),
 ]);
 await build({
-  entryPoints: ["src/admin.js", "src/public.js", "src/share.js"],
+  entryPoints: ["src/admin.js", "src/public.js", "src/share.js", "src/verification.js"],
   bundle: true,
   outdir: "dist/public/assets",
   format: "esm",

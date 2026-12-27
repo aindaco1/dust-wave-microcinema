@@ -42,7 +42,7 @@ Microcinema owns its model, storage, admin allowlist, sessions, routes, and depl
 ### Content rules
 
 - English event title and description are required; empty Spanish fields fall back to English.
-- Events use `America/Denver`; overnight events are supported. Repeated or skipped daylight-saving hours are rejected rather than guessed.
+- Events use `America/Denver`; overnight events are supported. For a screening that ends after midnight, choose the following day as the end date. The editor flags skipped or repeated hours and takes you to the first date or time that needs fixing, including inside a rescheduled meeting.
 - Events can repeat weekly or every other week. An optional **Repeat until** date is inclusive; blank means ongoing. Each meeting gets a separate listing in a rolling three-calendar-month window, a stable `/events/series-slug/YYYY-MM-DD` page, and a single-meeting `.ics` file. Past meetings remain in the archive.
 - One series record and its individual date changes are stored in the existing event JSON. Dates are projected on each request, so the window fills without cron jobs, duplicated content, or writes on public requests. Cancelling or moving a meeting preserves its original date-based URL and calendar UID.
 - Admins edit the series once and can cancel, reschedule, or reset individual meetings. The original first date and repeat pattern stay fixed after saving a series; end it and create another to change the pattern. Other series edits apply to the whole series. Sunday repeat times from 1–2:59 a.m. are excluded to avoid ambiguous daylight-saving transitions.

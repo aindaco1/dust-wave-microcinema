@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   calendar,
   localInstant,
+  localized,
   validateEvent,
   externalUrl,
   escape,
@@ -90,4 +91,36 @@ test("HTML escaping preserves text without executable markup", () => {
     escape("<img \"x\"> & 'a'"),
     "&lt;img &quot;x&quot;&gt; &amp; &#39;a&#39;",
   );
+});
+
+test("event times preserve overnight dates and identify the invalid field", () => {
+  const screening = event();
+  const next = validateEvent({
+    ...screening,
+    endDate: "2026-10-11",
+    endTime: "00:30",
+  });
+  assert.equal(next.endsAt, "2026-10-11T06:30:00.000Z");
+  for (const [changes, code, field] of [
+    [{ date: "2026-10-12" }, "invalid_end_time", "endDate"],
+    [{ endTime: "19:00" }, "invalid_end_time", "endTime"],
+    [{ date: "2027-03-14", time: "02:30" }, "invalid_date", "time"],
+    [{ endDate: "2027-11-07", endTime: "01:30" }, "ambiguous_time", "endTime"],
+  ])
+    assert.throws(() => validateEvent({ ...screening, ...changes }), {
+      code,
+      field,
+    });
+});
+
+test("an untranslated screening keeps its English copy and free-form price", () => {
+  const item = validateEvent({
+    ...event(),
+    titleEs: "Una película",
+    price: "Pay what you can",
+  });
+  const es = localized(item, "es");
+  assert.equal(es.title, "Una película");
+  assert.equal(es.description, item.description);
+  assert.equal(es.price, "Pay what you can");
 });

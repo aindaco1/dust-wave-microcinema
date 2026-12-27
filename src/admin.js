@@ -3,7 +3,13 @@ import { mountUnsavedChangesGuard } from "@dustwave/admin-shell/unsaved-changes"
 import { copy } from "./copy.js";
 import { mountConfirmationDialog } from "@dustwave/admin-shell/confirmation-dialog";
 import { field } from "./render.js";
-import { escape as x, isSeries, expandEvents, occurrence } from "./domain.js";
+import {
+  escape as x,
+  isSeries,
+  expandEvents,
+  occurrence,
+  eventPeriod,
+} from "./domain.js";
 const lang = document.documentElement.lang,
   t = copy[lang],
   prefix = lang === "es" ? "/es" : "";
@@ -137,6 +143,7 @@ function meetingEditor(event) {
     })
     .join("")}</fieldset>`;
 }
+const periodFields = ["date", "time", "endDate", "endTime"];
 function readExceptions(form, event) {
   if (!isSeries(event)) return [];
   const result = new Map(
@@ -146,22 +153,55 @@ function readExceptions(form, event) {
     const on = row.dataset.meeting;
     const base = occurrence({ ...event, exceptions: [], repeatUntil: "" }, on);
     const item = { on };
-    for (const key of ["date", "time", "endDate", "endTime"])
+    for (const key of periodFields)
       item[key] = form.elements[`meeting-${on}-${key}`].value;
     item.cancelled = form.elements[`meeting-${on}-cancelled`].value === "true";
-    if (
-      !item.cancelled &&
-      ["date", "time", "endDate", "endTime"].every(
-        (key) => item[key] === base[key],
-      )
-    )
+    if (!item.cancelled && periodFields.every((key) => item[key] === base[key]))
       result.delete(on);
     else result.set(on, item);
   }
   return [...result.values()];
 }
+function checkTimes(form, prefix = "") {
+  const input = (name) => form.elements.namedItem(prefix + name);
+  try {
+    eventPeriod(
+      Object.fromEntries(periodFields.map((name) => [name, input(name).value])),
+    );
+    return true;
+  } catch (error) {
+    const field = input(error.field);
+    const row = field.closest("details");
+    if (row) row.open = true;
+    const hint = document.createElement("span");
+    hint.className = "form-status";
+    hint.id = "period-error";
+    hint.setAttribute("role", "alert");
+    hint.textContent = t[error.code] || t.invalid_date;
+    field.after(hint);
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-describedby", hint.id);
+    field.focus();
+    return false;
+  }
+}
+function clearTimeError() {
+  const hint = $("#period-error");
+  if (!hint) return;
+  const field = hint.previousElementSibling;
+  field.removeAttribute("aria-invalid");
+  field.removeAttribute("aria-describedby");
+  hint.remove();
+}
+
 async function openEditor(event = null, proposal = null) {
   if (!(await confirmMove())) return;
+  const returnFocus = () =>
+    (
+      (event &&
+        document.querySelector(`[data-edit="${CSS.escape(event.id)}"]`)) ||
+      $("#add-event")
+    ).focus();
   const e = event || {
     id: proposal?.id || crypto.randomUUID(),
     revision: 0,
@@ -234,14 +274,16 @@ async function openEditor(event = null, proposal = null) {
   form.querySelectorAll("[data-reset-meeting]").forEach((button) => {
     button.onclick = () => {
       const on = button.dataset.resetMeeting;
+      clearTimeError();
       const base = occurrence({ ...e, exceptions: [], repeatUntil: "" }, on);
-      for (const key of ["date", "time", "endDate", "endTime"])
+      for (const key of periodFields)
         form.elements[`meeting-${on}-${key}`].value = base[key];
       form.elements[`meeting-${on}-cancelled`].value = "false";
       dirty = true;
     };
   });
-  form.addEventListener("input", () => {
+  form.addEventListener("input", ({ target }) => {
+    if (["date", "time"].includes(target.type)) clearTimeError();
     dirty = true;
   });
   form.elements.mode.addEventListener("change", syncMode);
@@ -265,7 +307,7 @@ async function openEditor(event = null, proposal = null) {
       editor.replaceChildren();
       dirty = false;
       editing = null;
-      $("#add-event").focus();
+      returnFocus();
     }
   };
   $("#remove-image").onclick = () => {
@@ -321,6 +363,11 @@ async function openEditor(event = null, proposal = null) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (busy) return;
+    clearTimeError();
+    if (!checkTimes(form)) return;
+    for (const row of form.querySelectorAll("[data-meeting]")) {
+      if (!checkTimes(form, `meeting-${row.dataset.meeting}-`)) return;
+    }
     busy = true;
     const button = form.querySelector("[type=submit]");
     button.disabled = true;
@@ -341,7 +388,7 @@ async function openEditor(event = null, proposal = null) {
       editor.replaceChildren();
       $("#admin-status").textContent = t.saved;
       await refresh();
-      $("#add-event").focus();
+      returnFocus();
     } catch (error) {
       if (document.querySelector("#editor-status"))
         message(error, "#editor-status");

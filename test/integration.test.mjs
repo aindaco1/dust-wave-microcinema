@@ -1,3 +1,4 @@
+import { loginEmail } from "../src/security.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { copy } from "../src/copy.js";
@@ -295,4 +296,25 @@ test("production fails closed without challenge configuration and never exposes 
   ).text();
   assert(!page.includes(copy.en.localNote));
   assert(page.includes("Writers Group"));
+});
+
+test("sign-in emails keep the Microcinema theme and a direct localized URL", () => {
+  const env = {
+    SITE_BASE: "https://example.test",
+    LOGIN_FROM: "site@example.test",
+  };
+  for (const lang of ["en", "es"]) {
+    const { text, html, from } = loginEmail(env, lang, "fixture");
+    const href =
+      env.SITE_BASE + (lang === "es" ? "/es" : "") + "/admin/#token=fixture";
+    assert.equal(from.name, "Dust Wave Microcinema");
+    assert.ok(text.includes(href));
+    assert.ok(html.includes(`href="${href}"`));
+    assert.ok(html.includes(`lang="${lang}"`));
+    assert.ok(
+      html.includes(lang === "es" ? "Abrir el panel" : "Open dashboard"),
+    );
+    assert.equal(html.match(/href=/g).length, 1);
+    assert.match(html, /background-color:#273bd9;color:#ffffff/);
+  }
 });

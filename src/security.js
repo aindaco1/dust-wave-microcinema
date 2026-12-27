@@ -12,6 +12,41 @@ import { SECURITY_HEADERS } from "@dustwave/worker-core/http";
 import { verifyTurnstile } from "@dustwave/worker-core/turnstile";
 import { readJsonObject } from "@dustwave/worker-core/request-validation";
 import { fail, email } from "./domain.js";
+import { copy } from "./copy.js";
+import { renderSignInEmail } from "@dustwave/worker-core/email-notice";
+
+const brand = {
+  name: "Dust Wave Microcinema",
+  display: "serif",
+  canvas: "#fbfbf8",
+  surface: "#ffffff",
+  ink: "#202019",
+  accent: "#273bd9",
+};
+
+export function loginEmail(env, lang, token) {
+  const message = loginMessage(env, lang, token);
+  return {
+    from: { email: env.LOGIN_FROM, name: brand.name },
+    subject: message.subject,
+    ...renderSignInEmail(brand, message),
+  };
+}
+
+function loginMessage(env, lang, token) {
+  const language = lang === "es" ? "es" : "en";
+  const labels = copy[language];
+  const href = `${origin(env)}${language === "es" ? "/es" : ""}/admin/#token=${token}`;
+  return {
+    subject: labels.loginSubject,
+    heading: labels.signin,
+    label: labels.loginAction,
+    note: labels.loginNote,
+    href,
+    language,
+  };
+}
+
 export const origin = (env) => new URL(env.SITE_BASE).origin;
 export const local = (env) =>
   env.APP_MODE === "local" &&
@@ -112,17 +147,12 @@ export async function auth(req, env, path) {
     )
       .bind(hash, address, Date.now() + 900000)
       .run();
-    const url = `${origin(env)}${data.lang === "es" ? "/es" : ""}/admin/#token=${token}`;
-    if (local(env)) return json({ localLoginUrl: url });
+    if (local(env))
+      return json({ localLoginUrl: loginMessage(env, data.lang, token).href });
     try {
       const r = await env.EMAIL.send({
-        from: { email: env.LOGIN_FROM, name: "Dust Wave Microcinema" },
         to: address,
-        subject:
-          data.lang === "es"
-            ? "Tu enlace de acceso al Microcine"
-            : "Your Microcinema sign-in link",
-        text: `${data.lang === "es" ? "Este enlace caduca en 15 minutos." : "This sign-in link expires in 15 minutes."}\n\n${url}`,
+        ...loginEmail(env, data.lang, token),
       });
       if (!r?.messageId) throw new Error("send_failed");
     } catch {

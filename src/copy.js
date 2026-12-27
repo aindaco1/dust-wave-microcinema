@@ -113,6 +113,10 @@ export const copy = {
     send: "Send proposal",
     sent: "Got it, thanks! We’ll look over your idea and get back to you by email.",
     signin: "Sign in to the Microcinema",
+    loginSubject: "Your Microcinema sign-in link",
+    loginAction: "Open dashboard",
+    loginNote:
+      "Use this link once within 15 minutes. If you didn’t request it, ignore this email.",
     signinBody: "We’ll email a one-time sign-in link to your admin address.",
     sendLink: "Send sign-in link",
     linkSent:
@@ -325,6 +329,10 @@ export const copy = {
     send: "Enviar propuesta",
     sent: "¡Gracias! Revisaremos tu idea y te responderemos por correo.",
     signin: "Accede al Microcine",
+    loginSubject: "Tu enlace de acceso al Microcine",
+    loginAction: "Abrir el panel",
+    loginNote:
+      "Este enlace es de un solo uso y caduca en 15 minutos. Si no lo solicitaste, ignora este mensaje.",
     signinBody:
       "Enviaremos un enlace de un solo uso a tu correo de administración.",
     sendLink: "Enviar enlace de acceso",

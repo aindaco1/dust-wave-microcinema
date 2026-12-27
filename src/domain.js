@@ -56,6 +56,23 @@ export function externalUrl(value, mode) {
     fail("shop_url_required");
   return u.href;
 }
+export function eventPeriod({ date, time, endDate, endTime }) {
+  let field = "time";
+  try {
+    const startsAt = localInstant(date, time);
+    field = "endTime";
+    const endsAt = localInstant(endDate, endTime);
+    const duration = Date.parse(endsAt) - Date.parse(startsAt);
+    if (duration <= 0 || duration > 7 * DAY) {
+      if (endDate !== date) field = "endDate";
+      fail("invalid_end_time");
+    }
+    return { startsAt, endsAt };
+  } catch (error) {
+    throw Object.assign(error, { field });
+  }
+}
+
 export function validateEvent(input, old = null) {
   const id = old?.id || crypto.randomUUID();
   const slug = text(input.slug, 100, true);
@@ -70,13 +87,7 @@ export function validateEvent(input, old = null) {
     time = text(input.time, 5, true),
     endTime = text(input.endTime, 5, true);
   const endDate = text(input.endDate, 10) || date;
-  const startsAt = localInstant(date, time),
-    endsAt = localInstant(endDate, endTime);
-  if (
-    endsAt <= startsAt ||
-    Date.parse(endsAt) - Date.parse(startsAt) > 7 * 86400000
-  )
-    fail("invalid_end_time");
+  const { startsAt, endsAt } = eventPeriod({ date, time, endDate, endTime });
   const image = text(input.image, 200);
   if (
     image &&
@@ -186,13 +197,7 @@ function validateRecurrence(input, event, old) {
       time = text(item.time, 5, true),
       endDate = text(item.endDate, 10, true),
       endTime = text(item.endTime, 5, true);
-    const startsAt = localInstant(date, time),
-      endsAt = localInstant(endDate, endTime);
-    if (
-      endsAt <= startsAt ||
-      Date.parse(endsAt) - Date.parse(startsAt) > 7 * DAY
-    )
-      fail("invalid_end_time");
+    eventPeriod({ date, time, endDate, endTime });
     if (typeof item.cancelled !== "boolean") fail("invalid_exception");
     return {
       on: item.on,
